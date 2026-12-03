@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "energy-data-etl"
+version = "0.1.0"
+description = "Multi-source power generation, weather, and hydropower ETL pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "SQLAlchemy>=2.0.30",
+    "psycopg[binary]>=3.1.18",
+    "pandas>=2.2.0",
+    "httpx>=0.27.0",
+    "requests>=2.32.0",
+    "python-dotenv>=1.0.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

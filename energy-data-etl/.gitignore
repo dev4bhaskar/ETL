@@ -1,0 +1,27 @@
+# Environment variables & secrets (NEVER commit .env)
+.env
+.env.local
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Logs & local caches
+*.log
+logs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# IDE files
+.vscode/
+.idea/
