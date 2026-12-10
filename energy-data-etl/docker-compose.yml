@@ -1,0 +1,31 @@
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    container_name: energy-etl-airflow
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Override localhost from .env so the container reaches Windows PostgreSQL.
+      DATABASE_URL: postgresql://postgres:postgres123@host.docker.internal:5432/etl
+      PYTHONPATH: /opt/airflow/src
+      AIRFLOW_HOME: /opt/airflow/airflow_data
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow_data/airflow.db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./sql:/opt/airflow/sql
+      - ./.env:/opt/airflow/.env:ro
+      - ./airflow_data:/opt/airflow/airflow_data
+    command: standalone

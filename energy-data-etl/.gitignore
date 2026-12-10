@@ -18,6 +18,8 @@ build/
 # Logs & local caches
 *.log
 logs/
+airflow_data/
+*.db
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
