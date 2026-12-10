@@ -1,6 +1,9 @@
-﻿"""Read/query repositories for inspecting ETL tables."""
+﻿"""Read/query repositories for inspecting ETL tables and replaying raw data."""
 
 from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
 
 from sqlalchemy import Engine, Table, func, select
 
@@ -32,3 +35,19 @@ def get_table_counts(engine: Engine) -> dict[str, int]:
         for name, table in ALL_TABLES.items():
             counts[name] = conn.execute(select(func.count()).select_from(table)).scalar_one()
     return counts
+
+
+def fetch_raw_records_since(
+    engine: Engine,
+    table: Table,
+    since_ingested_at: datetime,
+) -> list[dict[str, Any]]:
+    """Fetch raw rows ingested at or after since_ingested_at for decoupled transformation."""
+    stmt = (
+        select(table)
+        .where(table.c.ingested_at >= since_ingested_at)
+        .order_by(table.c.ingested_at.asc(), table.c.id.asc())
+    )
+    with engine.connect() as conn:
+        rows = conn.execute(stmt).mappings().all()
+    return [dict(row) for row in rows]
